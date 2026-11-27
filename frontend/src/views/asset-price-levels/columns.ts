@@ -19,7 +19,7 @@ import {
   renderPriceCell,
 } from '@/utils/table-cells';
 
-/** 七姐妹 + SpaceX */
+/** 七姐妹 + SpaceX + Anthropic */
 const FOCUSED_TICKERS = new Set([
   'AAPL',
   'MSFT',
@@ -29,6 +29,7 @@ const FOCUSED_TICKERS = new Set([
   'META',
   'TSLA',
   'SPCX',
+  'ANT',
 ]);
 
 type DividerRow = BaseDividerRow;
