@@ -25,13 +25,13 @@
 | 中国宏观月度 | — | akshare 的东财宏观接口 | `datasets.macro.fetch_cn_macro` | CPI/PPI/PMI/消费者信心四个子源，标准化成长表写入 `macro_value` | SQLite + `sync_meta.cn_macro` | `success` 且 CPI 水位覆盖 `expected_macro_period` | 串行 |
 | 美国宏观·CPI | 主/备 | akshare 东财 / BLS Public API | `datasets.macro.us_cpi` | 东财主源失败、空或滞后超过 3 个月时回退 BLS NSA 指数并自行计算同比 | SQLite + `sync_meta.us_macro` | 同上，默认每月 15 日切换期望月 | 串行 |
 | 美国宏观·政策利率 | 主/备 | FRED / Fed 官网 CSV | `datasets.macro.us_rates` | DFEDTARU 主源失败、空或滞后超过 4 个月时回退官网；事件序列按月末值展开 | 同上 | 与美国 CPI 合并为同一 dataset | 串行 |
-| 市场概览·美股三指数 | — | akshare `index_us_stock_sina` | `datasets.market_overview.global_index` | 道指/标普/纳指有稳定新浪符号（`.DJI`/`.INX`/`.IXIC`） | **仅 Redis** | 项级 `closes_cover_settled`；缺项先本地再外网 | darwin 串行 / Linux 并行（与非美债项共享） |
+| 市场概览·美股三指数 | — | akshare `index_us_daily_sina` | `datasets.market_overview.global_index` | 道指/标普/纳指有稳定新浪符号（`.DJI`/`.INX`/`.IXIC`） | **仅 Redis** | 项级 `closes_cover_settled`；缺项先本地再外网 | darwin 串行 / Linux 并行（与非美债项共享） |
 | 市场概览·A股指数 | ①主·本地 | SQLite `point` | `services/queries/market_overview/local_closes` | 四指数（含科创50）点位导入已入库；概览优先读库 | 同上 | 本地覆盖结算日且基准够则跳过外网 | — |
-| ↳ | ②备·外网 | akshare `stock_zh_index_daily` | `datasets.market_overview.cn_index` | 库不足时回退；与点位科创50同底层 | 同上 | 同上 | 同非美债批次 |
+| ↳ | ②备·外网 | akshare `index_zh_daily_sina` | `datasets.market_overview.cn_index` | 库不足时回退；与点位科创50同底层 | 同上 | 同上 | 同非美债批次 |
 | 市场概览·贵金属 | ①主·本地 | 全球资产 Redis | `local_closes`（读 `global_asset:recent`） | GC/SI 与全球资产共用；导入后可复用 | 同上 | 本地够用则跳过外网 | — |
-| ↳ | ②备·外网 / 原油 | akshare `futures_foreign_hist` | `datasets.market_overview.foreign_futures` | WTI(CL) 无全球资产缓存；GC/SI 本地不足时回退 | 同上 | 同上 | 同非美债批次 |
-| 市场概览·人民币汇率 | — | akshare `currency_boc_sina` | `datasets.market_overview.boc_forex` | 央行中间价日频，÷100 后展示 | 同上 | 同上 | 同非美债批次 |
-| 市场概览·美债/中债 | — | akshare `bond_zh_us_rate` | `datasets.market_overview.us_bond` | **一次**批量出美债+中债 2y/10y/30y；`us_bond`/`cn_bond` 两个 source 共用批量，按代码分市场结算 | 同上 | 同上 | **单独批量**（不进线程池） |
+| ↳ | ②备·外网 / 原油 | akshare `futures_foreign_hist_sina` | `datasets.market_overview.foreign_futures` | WTI(CL) 无全球资产缓存；GC/SI 本地不足时回退 | 同上 | 同上 | 同非美债批次 |
+| 市场概览·人民币汇率 | — | akshare `fx_boc_rate_sina` | `datasets.market_overview.boc_forex` | 央行中间价日频，÷100 后展示 | 同上 | 同上 | 同非美债批次 |
+| 市场概览·美债/中债 | — | akshare `bond_zh_us_yield_em` | `datasets.market_overview.us_bond` | **一次**批量出美债+中债 2y/10y/30y；`us_bond`/`cn_bond` 两个 source 共用批量，按代码分市场结算 | 同上 | 同上 | **单独批量**（不进线程池） |
 | 市场概览·美元指数历史 | ①主 | 新浪 DINIW 日线 | `usd_index`（经 `global_index`） | 生产机东财/akshare 常不可达，新浪日线最稳 | 同上 | 同上 | 同非美债批次 |
 | ↳ | ②备 | akshare `index_global_hist_em` | 同上 | 新浪失败时的日线兜底 | 同上 | 同上 | 同上 |
 | ↳ | ③备 | 东财 push2his（多 host） | 同上 | akshare 也失败时再试东财 K 线 | 同上 | 同上 | 同上 |
@@ -168,11 +168,11 @@ class FetchResult:
 
 | source | 接口 | 覆盖 |
 |--------|------|------|
-| `global_index` | 美股三指数：`ak.index_us_stock_sina`；美元指数走 `usd_index.fetch_usd_index` | 道琼斯/标普/纳斯达克/美元指数 |
-| `cn_index` | 优先 `point` 表；不足再 `ak.stock_zh_index_daily` | A 股指数（含科创50） |
-| `foreign_futures` | GC/SI 优先全球资产 Redis；不足或 WTI 再 `ak.futures_foreign_hist` | 黄金 GC、白银 SI、WTI CL |
-| `boc_forex` | `ak.currency_boc_sina`（央行中间价 ÷100） | 人民币汇率 |
-| `us_bond` | `ak.bond_zh_us_rate`（一次拉取填美债+中债 2y/10y/30y） | 债券收益率 |
+| `global_index` | 美股三指数：`ak.index_us_daily_sina`；美元指数走 `usd_index.fetch_usd_index` | 道琼斯/标普/纳斯达克/美元指数 |
+| `cn_index` | 优先 `point` 表；不足再 `ak.index_zh_daily_sina` | A 股指数（含科创50） |
+| `foreign_futures` | GC/SI 优先全球资产 Redis；不足或 WTI 再 `ak.futures_foreign_hist_sina` | 黄金 GC、白银 SI、WTI CL |
+| `boc_forex` | `ak.fx_boc_rate_sina`（央行中间价 ÷100） | 人民币汇率 |
+| `us_bond` | `ak.bond_zh_us_yield_em`（一次拉取填美债+中债 2y/10y/30y） | 债券收益率 |
 
 **美元指数（`usd_index.py`）**：日线历史为主，现货仅补丁。
 
@@ -289,7 +289,7 @@ flowchart TD
 | 上证指数 | 000001 | baostock `sh.000001` | `point_000001` |
 | 沪深300 | 000300 | baostock `sh.000300` | `point_000300` |
 | 创业板指 | 399006 | baostock `sz.399006` | `point_399006` |
-| 科创50 | 000688 | akshare `stock_zh_index_daily` | `point_000688` |
+| 科创50 | 000688 | akshare `index_zh_daily_sina` | `point_000688` |
 
 | 项 | 说明 |
 |----|------|
@@ -391,12 +391,12 @@ flowchart TD
 
 | 类目 | 项 | source / 本地 | 外部接口（回退） |
 |------|-----|-------------|------------------|
-| 美股 | 道琼斯、标普、纳斯达克 | `global_index` | `ak.index_us_stock_sina`（`.DJI`/`.INX`/`.IXIC`） |
-| A股 | 上证、沪深300、创业板、科创板 | **优先** SQLite `point`；回退 `cn_index` | `ak.stock_zh_index_daily` |
-| 贵金属 | 黄金、白银 | **优先** 全球资产 Redis；回退 `foreign_futures` | `ak.futures_foreign_hist` |
-| 汇率 | 美元指数、美元/人民币 | `usd_index` / `boc_forex` | 美元指数：见 §2；人民币：`ak.currency_boc_sina` |
-| 大宗 | WTI 原油 | `foreign_futures` | `ak.futures_foreign_hist`（CL） |
-| 债券 | 美债/中债 2y/10y/30y | `us_bond` | `ak.bond_zh_us_rate`（一次批量） |
+| 美股 | 道琼斯、标普、纳斯达克 | `global_index` | `ak.index_us_daily_sina`（`.DJI`/`.INX`/`.IXIC`） |
+| A股 | 上证、沪深300、创业板、科创板 | **优先** SQLite `point`；回退 `cn_index` | `ak.index_zh_daily_sina` |
+| 贵金属 | 黄金、白银 | **优先** 全球资产 Redis；回退 `foreign_futures` | `ak.futures_foreign_hist_sina` |
+| 汇率 | 美元指数、美元/人民币 | `usd_index` / `boc_forex` | 美元指数：见 §2；人民币：`ak.fx_boc_rate_sina` |
+| 大宗 | WTI 原油 | `foreign_futures` | `ak.futures_foreign_hist_sina`（CL） |
+| 债券 | 美债/中债 2y/10y/30y | `us_bond` | `ak.bond_zh_us_yield_em`（一次批量） |
 
 | 项 | 说明 |
 |----|------|
@@ -417,7 +417,7 @@ flowchart TD
 | `cn_index` | `cn` | 上证、沪深300、创业板、科创板 |
 | `boc_forex` | `cn` | 美元/人民币 |
 | `us_bond` | `us` | 美债 2y/10y/30y |
-| `cn_bond` | `cn` | 中债 2y/10y/30y（与美债同一 `bond_zh_us_rate` 批量，按代码前缀分市场结算） |
+| `cn_bond` | `cn` | 中债 2y/10y/30y（与美债同一 `bond_zh_us_yield_em` 批量，按代码前缀分市场结算） |
 | `global_index` | `us` | 道琼斯、标普、纳斯达克、美元指数 |
 | `foreign_futures` | `us` | 黄金、白银、WTI |
 
@@ -486,7 +486,7 @@ flowchart TD
 | `ppi_yoy` | `macro_china_ppi` / `当月同比增长` | CPI/PPI 同比 |
 | `pmi_manufacturing` | `macro_china_pmi` / `制造业-指数` | PMI |
 | `pmi_non_manufacturing` | `macro_china_pmi` / `非制造业-指数` | PMI |
-| `consumer_confidence` | `macro_china_xfzxx` / `消费者信心指数-指数值` | 消费者信心 |
+| `consumer_confidence` | `macro_china_consumer_confidence` / `消费者信心指数-指数值` | 消费者信心 |
 
 | 项 | 说明 |
 |----|------|

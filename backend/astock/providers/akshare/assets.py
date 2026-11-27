@@ -27,28 +27,12 @@ def _normalize_history_df(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def _us_stock_hist(ticker: str, adjust: str) -> pd.DataFrame:
-    """1.20.64 起 stock_us_daily 调用即报错，须改用 stock_us_hist_sina。"""
-    hist = getattr(ak, "stock_us_hist_sina", None)
-    if hist is not None:
-        return hist(symbol=ticker, period="daily", adjust=adjust)
-    return ak.stock_us_daily(symbol=ticker, adjust=adjust)
-
-
-def _foreign_hist(code: str) -> pd.DataFrame:
-    """1.20.46 起 futures_foreign_hist 更名为 futures_foreign_hist_sina。"""
-    hist = getattr(ak, "futures_foreign_hist_sina", None)
-    if hist is not None:
-        return hist(symbol=code)
-    return ak.futures_foreign_hist(symbol=code)
-
-
 def fetch_us_stock_daily(ticker: str) -> pd.DataFrame:
     """美股日线；新股无复权因子时回退未复权。网络失败按统一重试。"""
 
     def _load() -> pd.DataFrame:
         try:
-            return _us_stock_hist(ticker, "qfq")
+            return ak.stock_us_hist_sina(symbol=ticker, period="daily", adjust="qfq")
         except ValueError as e:
             if "read-only" not in str(e):
                 raise
@@ -56,14 +40,17 @@ def fetch_us_stock_daily(ticker: str) -> pd.DataFrame:
                 "%s 前复权计算失败(akshare 已知缺陷,新股无复权因子)，回退未复权数据",
                 ticker,
             )
-            return _us_stock_hist(ticker, "")
+            return ak.stock_us_hist_sina(symbol=ticker, period="daily", adjust="")
 
-    return _normalize_history_df(retry_call(f"stock_us_daily:{ticker}", _load))
+    return _normalize_history_df(retry_call(f"stock_us_hist_sina:{ticker}", _load))
 
 
 def fetch_commodity_history(code: str) -> pd.DataFrame:
     """外盘期货/贵金属历史。"""
-    df = retry_call(f"futures_foreign_hist:{code}", lambda: _foreign_hist(code))
+    df = retry_call(
+        f"futures_foreign_hist_sina:{code}",
+        lambda: ak.futures_foreign_hist_sina(symbol=code),
+    )
     return _normalize_history_df(df)
 
 

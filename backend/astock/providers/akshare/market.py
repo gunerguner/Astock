@@ -14,16 +14,16 @@ logger = logging.getLogger(__name__)
 def fetch_cn_index_daily(sina_symbol: str) -> pd.DataFrame:
     """拉取新浪 A 股指数日线原始 DataFrame（含 date/close）。"""
     return retry_call(
-        f"stock_zh_index_daily:{sina_symbol}",
-        lambda: ak.stock_zh_index_daily(symbol=sina_symbol),
+        f"index_zh_daily_sina:{sina_symbol}",
+        lambda: ak.index_zh_daily_sina(symbol=sina_symbol),
     )
 
 
 def fetch_us_index_sina(symbol: str) -> pd.DataFrame | None:
     """新浪美股指数日线。"""
     return safe_retry_df(
-        f"index_us_stock_sina:{symbol}",
-        lambda: ak.index_us_stock_sina(symbol=symbol),
+        f"index_us_daily_sina:{symbol}",
+        lambda: ak.index_us_daily_sina(symbol=symbol),
         logger_=logger,
     )
 

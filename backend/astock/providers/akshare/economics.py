@@ -24,7 +24,11 @@ def fetch_china_pmi() -> pd.DataFrame | None:
 
 
 def fetch_china_consumer_confidence() -> pd.DataFrame | None:
-    return safe_retry_df("macro_china_xfzxx", ak.macro_china_xfzxx, logger_=logger)
+    return safe_retry_df(
+        "macro_china_consumer_confidence",
+        ak.macro_china_consumer_confidence,
+        logger_=logger,
+    )
 
 
 def fetch_usa_cpi_yoy() -> pd.DataFrame | None:
@@ -32,7 +36,7 @@ def fetch_usa_cpi_yoy() -> pd.DataFrame | None:
 
 
 def fetch_bond_zh_us_rate() -> pd.DataFrame | None:
-    return safe_retry_df("bond_zh_us_rate", ak.bond_zh_us_rate, logger_=logger)
+    return safe_retry_df("bond_zh_us_yield_em", ak.bond_zh_us_yield_em, logger_=logger)
 
 
 def fetch_boc_forex(
@@ -42,8 +46,8 @@ def fetch_boc_forex(
     end_date: str,
 ) -> pd.DataFrame | None:
     return safe_retry_df(
-        f"currency_boc_sina:{symbol}",
-        lambda: ak.currency_boc_sina(
+        f"fx_boc_rate_sina:{symbol}",
+        lambda: ak.fx_boc_rate_sina(
             symbol=symbol,
             start_date=start_date,
             end_date=end_date,
