@@ -17,13 +17,20 @@ description: Astock 仓库的代码风格规范，约束重复代码、现代语
 
 ## 2. 现代语言风格
 
-**Python（后端 3.12+）**
+**Python（后端 3.13+）**
+
+版本下限写在 [backend/pyproject.toml](../../../backend/pyproject.toml) 的 `requires-python = ">=3.13"`，与 Docker 镜像、`.python-version`、Pyright 一致。不要把代码降到 3.13 之前的写法。
 
 - f-string 格式化；`pathlib.Path` 而非 `os.path`；`dict`/`set` 字面量与推导式。
 - 类型注解完整（函数签名必写，Pydantic/SQLModel 字段自带）；用 `X | None` 而非 `Optional[X]`。
 - 优先 dataclass / Pydantic model 而非裸 dict 传递结构化数据；返回 `TypedDict` 时须有明确形状。
-- `match` 适合分支分派时用；`enumerate`/`zip` 优于手动下标；`functools.cache`/`lru_cache` 处理纯函数缓存。
-- 上下文管理器（`with`）管理资源；不用裸 `except:`，异常要具体。
+- `match` 适合分支分派时用；`enumerate`/`zip` 优于手动下标，两边必须等长时用 `zip(..., strict=True)`；`functools.cache`/`lru_cache` 处理纯函数缓存。
+- 上下文管理器（`with`）管理资源；不用裸 `except:`，异常要具体；改写异常时 `raise NewError(...) from e`，保留因果链。
+- **赋值与类型用当前语法，不绕一层旧写法**：
+  - 海象运算符 `:=` 只在「算出来的值既要当条件、又要在分支里用」时用：`if (err := login_error(lg)): raise ExternalSourceAppError(message=err)`；推导式里避免对同一表达式求值两次：`[name for r in rows if (name := r.get("name"))]`。单纯赋值仍写成独立一行，不为了炫技塞进表达式。
+  - 合并映射用 `|` / `|=`（`base | override`），不用 `{**base, **override}`。
+  - 内置泛型 `list[str]`、`dict[str, int]`、`tuple[str, ...]`、`X | None`；类型别名与泛型函数用 PEP 695：`type Fetch[T] = Callable[[], T]`、`def retry_call[T](...)`，不用 `TypeVar` / `Optional` / `List`。
+  - 去前缀/后缀用 `removeprefix` / `removesuffix`，不用 `startswith` 再切片；按固定长度切块用 `itertools.batched`，不用手写下标步进。
 - **数据处理优先用内置聚合，而不是手写循环累加**：
   - 聚合用 `sum()`/`max()`/`min()`/`any()`/`all()`/`len()`，配 `key=` 排序取极值：`max(rows, key=lambda r: r.turnover)`，不要手写 `best = None; if x > best...`。
   - 归并/分组用 `functools.reduce`、`itertools.groupby`（先 `sorted` 再 group）、`collections.Counter`/`defaultdict`，如 `Counter(r.code for r in rows).most_common(n)` 代替手动 dict 计数。
@@ -33,10 +40,17 @@ description: Astock 仓库的代码风格规范，约束重复代码、现代语
 
 **TypeScript / Vue3（前端）**
 
+版本下限写在 [frontend/package.json](../../../frontend/package.json)：`vue` `^3.5.41`、`typescript` `^6.0.3`、`engines.node` `>=22.22.1`。`tsconfig.json` 的 `target` 为 ES2022、`lib` 为 ES2024，Vite `build.target` 为 `es2024`，这样 `satisfies`、`toSorted`、`Object.groupBy` 能过类型检查并在构建产物里保留。
+
 - `const` 优先、箭头函数、模板字符串、可选链 `?.` 与空值合并 `??`；`async/await` 而非 `.then` 链。
 - 类型从使用处推导，避免冗余显式标注；导出接口优先 `interface`，联合字面量类型优于 `enum`。
 - 组件一律 `<script setup lang="ts">` + Composition API；可复用逻辑抽成 `hooks/use-*.ts`。
-- 不用 `any`；确需逃逸时用 `unknown` + 收窄。不写 `!` 非空断言，除非紧邻的代码已证明非空。
+- 不用 `any`；确需逃逸时用 `unknown` + 收窄。不写 `!` 非空断言，除非紧邻的代码已证明非空。类型只导入用 `import type`。
+- **类型收窄与默认值用当前运算符，不手写等价样板**：
+  - 既要校验形状、又要保留字面量类型时用 `satisfies`：`const colors = { nearAth: 'arcoblue' } satisfies Record<PriceLevelConclusion, string>`，不用先标成宽类型再 `as`。固定字面量用 `as const`。
+  - 缺省填充用 `??=`（只在 `null`/`undefined` 时赋值），已有值不要被空字符串覆盖时不用 `||=`。
+  - `catch` 的错误不用就省略绑定：`catch { ... }`，不要 `catch (e)` 再闲置。
+  - Vue 3.5：双向绑定用 `defineModel()`，不再手写 `modelValue` prop + `update:modelValue`；`<script setup>` 里对 `defineProps` 的解构保持响应式，不必再包一层 `toRef`。
 - **数组/集合处理用高阶函数链，而不是命令式循环**：
   - 变换过滤用 `map`/`filter`/`flatMap`（代替 `map` + `flat`）；查找判断用 `find`/`some`/`every`/`includes`，不要用 `filter(...)[0]`。
   - 多对一聚合（分组、求和、建索引）用 `reduce`，或更直白的 `Object.groupBy`/`Map.groupBy`；累加数字优先 `reduce((a, b) => a + b, 0)` 以外的具名意图（如 `sum` 小工具函数），避免 reduce 里塞复杂逻辑。

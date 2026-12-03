@@ -6,6 +6,10 @@ import configArcoStyleImportPlugin from './plugin/arcoStyleImport';
 
 export default defineConfig({
   plugins: [vue(), vueJsx(), configArcoStyleImportPlugin()],
+  build: {
+    // 与 tsconfig lib ES2024 对齐：toSorted / Object.groupBy 由运行时提供，不降级
+    target: 'es2024',
+  },
   resolve: {
     alias: [
       {

@@ -5,7 +5,7 @@ import logging
 import socket
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from typing import Any, TypeVar
+from typing import Any
 
 import baostock as bs
 import baostock.common.context as bs_context
@@ -13,8 +13,6 @@ import baostock.common.context as bs_context
 from astock.config import BAOSTOCK_SOCKET_TIMEOUT
 
 logger = logging.getLogger(__name__)
-
-T = TypeVar("T")
 
 # 可重入会话：外层 hold 推迟 logout，嵌套 with 共享同一次 login。
 _refcount = 0

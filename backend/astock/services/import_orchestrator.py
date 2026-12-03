@@ -4,8 +4,6 @@
 import logging
 import threading
 from collections.abc import Callable, Iterator
-from typing import TypeVar
-
 from sqlmodel import Session
 
 from astock.services.imports.progress import ProgressReporter, SSEBridge
@@ -35,7 +33,6 @@ logger = logging.getLogger(__name__)
 
 _IMPORT_LOCK = threading.Lock()
 _HEARTBEAT_SECONDS = 15
-_T = TypeVar("_T")
 
 
 def try_begin_import() -> bool:
@@ -51,13 +48,13 @@ def end_import() -> None:
         logger.warning("导入锁释放时未被持有，忽略")
 
 
-def _call_with_heartbeat(
-    fn: Callable[[], _T],
+def _call_with_heartbeat[T](
+    fn: Callable[[], T],
     reporter: ProgressReporter,
     bridge: SSEBridge,
 ) -> Iterator[str]:
     """在独立线程执行阻塞拉取，生成器按固定间隔送出 ping。"""
-    box: dict[str, _T] = {}
+    box: dict[str, T] = {}
     errors: list[BaseException] = []
 
     def run() -> None:

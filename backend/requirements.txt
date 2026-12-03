@@ -1,3 +1,4 @@
+# Python >=3.13，见 pyproject.toml 的 requires-python。Docker 镜像为 python:3.13-slim。
 fastapi>=0.141.1
 uvicorn[standard]>=0.52.1
 pydantic-settings>=2.15.0

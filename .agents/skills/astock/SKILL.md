@@ -18,8 +18,8 @@ description: Astock A股、全球资产与中美宏观数据平台的开发约�
 
 ## 技术栈
 
-- 后端：FastAPI + Uvicorn(开发)/Gunicorn(生产) + SQLModel(SQLite) + Redis + Pandas；数据源 `baostock`、`akshare`、BLS、FRED、美联储官网、新浪与东财。
-- 前端：Vue3 + Vite + TypeScript + Arco Design Vue (`@arco-design/web-vue`) + ECharts 6（宏观折线图按需注册）。
+- 后端：Python `>=3.13` + FastAPI + Uvicorn(开发)/Gunicorn(生产) + SQLModel(SQLite) + Redis + Pandas；数据源 `baostock`、`akshare`、BLS、FRED、美联储官网、新浪与东财。
+- 前端：Node `>=22.22.1` + Vue `>=3.5` + Vite + TypeScript `>=6` + Arco Design Vue (`@arco-design/web-vue`) + ECharts 6（宏观折线图按需注册）。`tsconfig` `lib` 为 ES2024。
 - 部署：Docker Compose（redis + backend + frontend）+ Nginx 反代。
 
 ## 项目结构

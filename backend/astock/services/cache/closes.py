@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 from astock.core.datetime_utils import MarketCode, filter_settled_closes
 from astock.core.price_utils import (
@@ -18,7 +18,6 @@ from astock.core.redis_client import redis_gateway
 
 ReadClosesFn = Callable[[str, MarketCode], dict[str, float]]
 WriteClosesFn = Callable[[str, dict[str, float], MarketCode], None]
-T = TypeVar("T")
 
 
 @dataclass(frozen=True)
@@ -30,7 +29,7 @@ class ClosesFetchResult:
 
 
 @dataclass(frozen=True)
-class ClosesCacheDeps(Generic[T]):
+class ClosesCacheDeps[T]:
     """ensure_closes 所需的 Redis 读写与回填依赖。"""
 
     key_fn: Callable[[T], str]
@@ -165,7 +164,7 @@ def cache_latest_trading_date(key: str, latest: str | None, *, ttl: int) -> None
         redis_gateway.set_string(key, latest, ttl=ttl)
 
 
-def ensure_closes(
+def ensure_closes[T](
     items: list[T],
     deps: ClosesCacheDeps[T],
     options: ClosesEnsureOptions | None = None,
@@ -218,7 +217,7 @@ def ensure_closes(
         market = markets[key]
         existing = deps.read_closes(key, market)
         new_closes = fetched.closes.get(key, {})
-        merged = {**existing, **new_closes}
+        merged = existing | new_closes
         if merged:
             all_closes[key] = merged
             deps.write_closes(key, merged, market)

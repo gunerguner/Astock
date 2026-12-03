@@ -40,8 +40,8 @@ Astock 是一个 **A 股历史行情 + 全球资产水位 + 中美宏观** 分�
 
 | 层   | 技术                                                     |
 | --- | ------------------------------------------------------ |
-| 后端  | FastAPI + SQLModel（SQLite）+ Redis + Pandas；开发用 Uvicorn，生产 gunicorn sync worker |
-| 前端  | Vue 3 + Vite + TypeScript + Arco Design Vue + ECharts 6 |
+| 后端  | Python >=3.13 + FastAPI + SQLModel（SQLite）+ Redis + Pandas；开发用 Uvicorn，生产 gunicorn sync worker |
+| 前端  | Node >=22.22.1 + Vue >=3.5 + TypeScript >=6 + Vite + Arco Design Vue + ECharts 6 |
 
 
 业务范围（牛市区间、指数清单、全球资产、概览类目）主要由 `backend/astock/config/*.yaml` 驱动，改范围优先改 YAML，而不是硬编码；`config.py` 对 YAML 结果使用 TypedDict。
@@ -114,8 +114,9 @@ flowchart TB
 
 ### 0. 环境要求
 
-- Python **3.10+**（仓库常用 3.13）
-- Node.js **22**（见根目录 `.nvmrc`），包管理器用 **pnpm 8+**
+- Python **>=3.13**（`backend/pyproject.toml` 的 `requires-python`，Docker 镜像 `python:3.13-slim`）
+- Node.js **>=22.22.1**（见根目录 `.nvmrc` 与 `frontend/package.json` 的 `engines`），包管理器 **pnpm >=8**（`packageManager` 为 pnpm 10.20.0）
+- 前端依赖下限：Vue **>=3.5**、TypeScript **>=6**（`frontend/package.json`）。`tsconfig.json` 的 `lib` 为 ES2024，与代码风格里的 `toSorted` / `Object.groupBy` 一致
 - Redis（本机安装即可）
 - 能访问 BaoStock / akshare 相关外网
 

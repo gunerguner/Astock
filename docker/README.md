@@ -21,8 +21,8 @@
 | 文件 | 作用 |
 |------|------|
 | `docker-compose.yml` | 编排 `redis`、`backend`、`frontend` |
-| `Dockerfile.backend` | Python 依赖 + Gunicorn，无前端构建 |
-| `Dockerfile.frontend` | pnpm 构建 + Nginx 托管 SPA 并反代 `/api` |
+| `Dockerfile.backend` | `python:3.13-slim`（`requires-python >=3.13`）+ Gunicorn，无前端构建 |
+| `Dockerfile.frontend` | `node:22-slim` 上 pnpm 构建 + Nginx 托管 SPA 并反代 `/api` |
 | `gunicorn.docker.conf.py` | 容器内 Gunicorn：`bind 0.0.0.0:8000`，`timeout` 默认 300s |
 | `nginx.conf` | 前端容器内监听 **8080**；`/api` 反代至 `http://backend:8000` |
 | `.env.example` | 环境变量模板，复制为 `docker/.env` 后按需修改 |

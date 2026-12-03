@@ -354,7 +354,7 @@ class ApiResponse(BaseModel, Generic[T]):
 
 ### 技术栈与入口
 
-- Vue3 + Vite + TypeScript + Arco Design Pro Vue
+- Node `>=22.22.1`、Vue `>=3.5`、TypeScript `>=6`、Vite；Arco Design Pro Vue。`tsconfig` `lib` 为 ES2024，构建目标 `es2024`
 - 构建：`frontend/config/vite.config.{base,dev,prod}.ts`；暗色主题由 VueUse `useDark` 写入 `body[arco-theme]`
 
 ### API 层
@@ -435,7 +435,7 @@ ESLint(airbnb-base) + Prettier + Stylelint；husky + commitlint。Arco 组件在
 |------|------|
 | redis | `redis:7-alpine`，healthcheck，卷 `redis_data` |
 | backend | `python:3.13-slim`，gunicorn，端口 `${BACKEND_PUBLISH_PORT:-8002}:8000` |
-| frontend | node 22 构建 + nginx:stable-alpine，端口 `${FRONTEND_PUBLISH_PORT:-8082}:8080` |
+| frontend | `node:22-slim` 构建（`engines.node >=22.22.1`）+ nginx:stable-alpine，端口 `${FRONTEND_PUBLISH_PORT:-8082}:8080` |
 
 backend 挂载 `${SQLITE_HOST_DIR:-./sqlite-data}:/app/data` + `log_data:/var/log/astock`。
 

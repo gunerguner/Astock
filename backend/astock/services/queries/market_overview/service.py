@@ -81,7 +81,7 @@ def _fetch_missing(missing: list[MarketOverviewItemConfig]) -> ClosesFetchResult
     if not still_missing:
         return ClosesFetchResult(local_closes, [])
     remote_closes, remote_errors = fetch_all_items(still_missing)
-    return ClosesFetchResult({**local_closes, **remote_closes}, remote_errors)
+    return ClosesFetchResult(local_closes | remote_closes, remote_errors)
 
 
 def _ensure_closes(*, force_refresh: bool = False) -> ClosesFetchResult:

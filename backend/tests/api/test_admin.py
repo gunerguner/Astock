@@ -43,9 +43,9 @@ def _parse_sse(text: str) -> list[tuple[str, dict]]:
         data: dict = {}
         for line in raw.split("\n"):
             if line.startswith("event:"):
-                event = line[len("event:"):].strip()
+                event = line.removeprefix("event:").strip()
             elif line.startswith("data:"):
-                data = json.loads(line[len("data:"):].strip())
+                data = json.loads(line.removeprefix("data:").strip())
         frames.append((event, data))
     return frames
 
