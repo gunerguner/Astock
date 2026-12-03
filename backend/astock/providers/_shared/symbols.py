@@ -13,7 +13,6 @@ def cn_index_sina_symbol(code: str) -> str:
 
 def parse_baostock_code(code: str) -> tuple[str, str] | None:
     """解析 baostock 代码 `sh.600000` → (exchange, digits)。"""
-    m = _BAOSTOCK_CODE_RE.match(code)
-    if not m:
+    if not (m := _BAOSTOCK_CODE_RE.match(code)):
         return None
     return m.group(1), m.group(2)

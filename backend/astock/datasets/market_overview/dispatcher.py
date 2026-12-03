@@ -129,8 +129,7 @@ def fetch_all_items(
         )
         for item in us_bond_items:
             key = item["key"]
-            closes = bond_rates.get(item["code"], {})
-            if closes:
+            if closes := bond_rates.get(item["code"], {}):
                 all_closes[key] = closes
             else:
                 errors.append(f"{item['name']}({item['code']}): 美债数据为空")

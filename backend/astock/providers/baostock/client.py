@@ -29,8 +29,7 @@ class BaostockQueryError(Exception):
 
 def configure_worker_socket() -> None:
     """ProcessPool worker 初始化：为 baostock 底层 socket 设置超时。"""
-    sock = getattr(bs_context, "default_socket", None)
-    if sock is not None:
+    if (sock := getattr(bs_context, "default_socket", None)) is not None:
         sock.settimeout(BAOSTOCK_SOCKET_TIMEOUT)
 
 

@@ -155,12 +155,10 @@ def get_market_overview(*, force_refresh: bool = False) -> MarketOverviewRespons
         cat_items: list[MarketOverviewItem | MarketOverviewErrorItem] = []
         for item in items_by_category.get(cat["key"], []):
             item_key = item["key"]
-            closes = all_closes.get(item_key, {})
-            if not closes:
+            if not (closes := all_closes.get(item_key, {})):
                 cat_items.append(_error_item(item, "数据获取失败"))
                 continue
-            anchor_date = anchor_date_for_closes(closes, _ITEM_MARKETS[item_key])
-            if anchor_date is None:
+            if (anchor_date := anchor_date_for_closes(closes, _ITEM_MARKETS[item_key])) is None:
                 cat_items.append(_error_item(item, "无法确定最新交易日"))
                 continue
             cat_items.append(_build_item(item, closes, anchor_date))

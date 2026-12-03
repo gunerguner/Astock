@@ -43,9 +43,10 @@ def _extract_recent_closes(
     tail = window.tail(GLOBAL_ASSET_RECENT_DAYS)
     closes: dict[str, float] = {}
     for _, row in tail.iterrows():
-        day = normalize_date(row.get("date"))
-        close = to_float(row.get("close"))
-        if day and close is not None:
+        if (
+            (day := normalize_date(row.get("date")))
+            and (close := to_float(row.get("close"))) is not None
+        ):
             closes[day] = close
     return closes
 

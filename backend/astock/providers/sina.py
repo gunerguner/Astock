@@ -60,8 +60,7 @@ def _fetch_diniw_day_k_once() -> list[tuple[str, float]]:
         resp = client.get(_SINA_DINIW_DAY_K_URL)
         resp.raise_for_status()
         text = resp.text
-    match = re.search(r"var_DINIW=\((.*)\)\s*;?\s*$", text, re.S)
-    if not match:
+    if not (match := re.search(r"var_DINIW=\((.*)\)\s*;?\s*$", text, re.S)):
         return []
     payload = match.group(1).strip()
     if payload.startswith('"') and payload.endswith('"'):

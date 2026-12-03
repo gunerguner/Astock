@@ -29,16 +29,14 @@ def get_sync_meta(db: Session, table_name: str) -> SyncMeta | None:
 
 def get_sync_start_date(db: Session, table_name: str) -> str:
     """增量拉取起始日：上次已同步日的次日（避免重复 upsert 最后一天）。"""
-    meta = get_sync_meta(db, table_name)
-    if meta and meta.last_synced_date:
+    if (meta := get_sync_meta(db, table_name)) and meta.last_synced_date:
         return add_calendar_days(meta.last_synced_date, 1)
     return START_DATE
 
 
 def should_skip_daily_sync(db: Session, table_name: str) -> bool:
     """水位已覆盖最近可结算日时跳过（盘中不拉当日未完成日线）。"""
-    meta = get_sync_meta(db, table_name)
-    if not meta or not meta.last_synced_date:
+    if not (meta := get_sync_meta(db, table_name)) or not meta.last_synced_date:
         return False
     if meta.last_status != SyncStatus.SUCCESS:
         return False

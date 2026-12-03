@@ -80,8 +80,7 @@ def _try_foreign_futures(item: MarketOverviewItemConfig) -> dict[str, float]:
         return {}
     market = market_for_source(item["source"])
     closes = read_price_cache(code, market=market)
-    usable = _usable(closes, market)
-    if usable:
+    if usable := _usable(closes, market):
         logger.info("概览本地命中 global_asset: %s (%s)", item["key"], code)
     return usable
 
@@ -99,8 +98,7 @@ def fill_closes_from_local(
     cn_closes = _read_point_closes_batch([item["code"] for item in cn_items])
     for item in cn_items:
         market = market_for_source(item["source"])
-        usable = _usable(cn_closes.get(item["code"], {}), market)
-        if usable:
+        if usable := _usable(cn_closes.get(item["code"], {}), market):
             filled[item["key"]] = usable
             logger.info("概览本地命中 point: %s (%s)", item["key"], item["code"])
         else:

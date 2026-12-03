@@ -1,14 +1,10 @@
 """akshare 市场原始查询：A 股指数、美股指数。"""
 
 
-import logging
-
 import akshare as ak
 import pandas as pd
 
 from astock.providers._shared.retry import retry_call, safe_retry_df
-
-logger = logging.getLogger(__name__)
 
 
 def fetch_cn_index_daily(sina_symbol: str) -> pd.DataFrame:
@@ -24,7 +20,6 @@ def fetch_us_index_sina(symbol: str) -> pd.DataFrame | None:
     return safe_retry_df(
         f"index_us_daily_sina:{symbol}",
         lambda: ak.index_us_daily_sina(symbol=symbol),
-        logger_=logger,
     )
 
 

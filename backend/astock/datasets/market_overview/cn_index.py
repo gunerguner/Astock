@@ -25,8 +25,7 @@ def fetch_cn_index(code: str, n: int) -> dict[str, float]:
     window = filtered.loc[filtered.index >= pd.Timestamp(cutoff.date())]
     pairs: list[tuple[str, float]] = []
     for ts, row in window.iterrows():
-        close = to_float(row["Close"])
-        if close is None:
+        if (close := to_float(row["Close"])) is None:
             continue
         pairs.append((str(ts)[:10], close))
     return tail_closes(pairs, n, market="cn")

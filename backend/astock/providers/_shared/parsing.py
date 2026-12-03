@@ -41,8 +41,7 @@ def parse_cn_month(value: Any) -> str | None:
     text = str(value).strip()
     if not text or text.lower() in {"nan", "none", "null"}:
         return None
-    match = _CN_MONTH_RE.search(text)
-    if match:
+    if match := _CN_MONTH_RE.search(text):
         year, month = int(match.group(1)), int(match.group(2))
         if 1 <= month <= 12:
             return f"{year:04d}-{month:02d}"

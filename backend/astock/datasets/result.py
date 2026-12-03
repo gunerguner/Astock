@@ -26,7 +26,6 @@ class FetchResult:
         return "; ".join(head) + suffix
 
     def to_error_map(self, source_name: str, max_items: int = 5) -> dict[str, str]:
-        summary = self.error_summary(max_items=max_items)
-        if summary is None:
+        if (summary := self.error_summary(max_items=max_items)) is None:
             return {}
         return {source_name: summary}

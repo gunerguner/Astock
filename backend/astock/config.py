@@ -159,8 +159,7 @@ def _default_cn_macro_start_period() -> str:
 
 def cn_macro_start_period() -> str:
     """YAML 写了合法 YYYY-MM 时用配置；留空则按本次请求的上海当前月往前 60 个月。"""
-    configured = str(_business.get("cn_macro_start_period") or "").strip()
-    if is_valid_period(configured):
+    if is_valid_period(configured := str(_business.get("cn_macro_start_period") or "").strip()):
         return configured
     return _default_cn_macro_start_period()
 

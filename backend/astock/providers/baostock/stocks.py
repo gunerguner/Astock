@@ -32,8 +32,7 @@ def query_all_stock_codes(as_of_date: str) -> list[dict[str, str]]:
     for code, status, name in rows:
         if status != "1":
             continue
-        parsed = parse_baostock_code(code)
-        if not parsed:
+        if not (parsed := parse_baostock_code(code)):
             continue
         exchange, digits = parsed
         prefixes = tuple(STOCK_CODE_PREFIXES.get(exchange, ()))
@@ -66,8 +65,7 @@ def query_daily_astock_amounts(trade_date: str) -> list[dict[str, float | str]]:
         for row in rows:
             if not isinstance(row, (list, tuple)) or len(row) <= max(code_idx, amount_idx):
                 continue
-            parsed = parse_baostock_code(str(row[code_idx]).strip())
-            if not parsed:
+            if not (parsed := parse_baostock_code(str(row[code_idx]).strip())):
                 raw = str(row[code_idx]).strip()
                 digits = raw.split(".")[-1] if "." in raw else raw
                 if len(digits) != 6 or not digits.isdigit():
@@ -75,8 +73,7 @@ def query_daily_astock_amounts(trade_date: str) -> list[dict[str, float | str]]:
                 code = digits
             else:
                 code = parsed[1]
-            amount = to_float(row[amount_idx])
-            if amount is None:
+            if (amount := to_float(row[amount_idx])) is None:
                 continue
             records.append({"code": code, "amount": amount})
 

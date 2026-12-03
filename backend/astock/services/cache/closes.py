@@ -189,8 +189,7 @@ def ensure_closes[T](
         key = deps.key_fn(item)
         market = deps.market_fn(item)
         markets[key] = market
-        closes = deps.read_closes(key, market)
-        if closes:
+        if closes := deps.read_closes(key, market):
             all_closes[key] = closes
         if _should_refetch(
             closes,

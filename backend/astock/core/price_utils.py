@@ -100,8 +100,7 @@ def anchor_date_excluding_today(
     anchors: list[str] = []
     for key, closes in all_closes.items():
         market = (markets or {}).get(key, default_market)
-        anchor = anchor_date_for_closes(closes, market)
-        if anchor:
+        if anchor := anchor_date_for_closes(closes, market):
             anchors.append(anchor)
     return max(anchors) if anchors else None
 

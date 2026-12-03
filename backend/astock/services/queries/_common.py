@@ -17,8 +17,7 @@ from astock.schemas.analysis import BullMarketItem
 def get_bull_market_period(bull_market: str | None) -> tuple[str, str] | None:
     if not bull_market or bull_market == "all":
         return None
-    period = BULL_MARKETS.get(bull_market)
-    if period is None:
+    if (period := BULL_MARKETS.get(bull_market)) is None:
         raise AppError(
             message=f"未知牛市区间: {bull_market}",
             code=ErrorCode.VALIDATION_ERROR,

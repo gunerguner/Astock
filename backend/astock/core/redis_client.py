@@ -36,12 +36,10 @@ class RedisGateway:
             return None
 
     def get_string(self, key: str) -> str | None:
-        client = self.get()
-        if client is None:
+        if (client := self.get()) is None:
             return None
         try:
-            raw = client.get(key)
-            if isinstance(raw, bytes):
+            if isinstance(raw := client.get(key), bytes):
                 return raw.decode()
             return raw
         except Exception as e:
@@ -49,8 +47,7 @@ class RedisGateway:
             return None
 
     def set_string(self, key: str, value: str, *, ttl: int | None = None) -> bool:
-        client = self.get()
-        if client is None:
+        if (client := self.get()) is None:
             return False
         try:
             if ttl is not None:
@@ -63,8 +60,7 @@ class RedisGateway:
             return False
 
     def delete_key(self, key: str) -> bool:
-        client = self.get()
-        if client is None:
+        if (client := self.get()) is None:
             return False
         try:
             client.delete(key)
@@ -74,8 +70,7 @@ class RedisGateway:
             return False
 
     def get_json(self, key: str) -> Any | None:
-        raw = self.get_string(key)
-        if raw is None:
+        if (raw := self.get_string(key)) is None:
             return None
         try:
             return json.loads(raw)

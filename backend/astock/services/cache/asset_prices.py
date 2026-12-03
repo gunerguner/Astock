@@ -73,10 +73,9 @@ def write_price_cache(
 
 def read_price_cache(ticker: str, *, market: MarketCode) -> dict[str, float]:
     """读取单资产近期收盘价缓存，缺失时回退最新单日价。"""
-    closes = read_recent_closes_cache(
+    if closes := read_recent_closes_cache(
         redis_gateway.get_json, recent_closes_key(ticker), market=market
-    )
-    if closes:
+    ):
         return closes
 
     if latest := redis_gateway.get_string(LATEST_TRADING_DATE_KEY):

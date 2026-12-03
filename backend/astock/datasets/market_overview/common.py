@@ -39,9 +39,10 @@ def df_to_tail_closes(
     """从 DataFrame 提取日期收盘价并转为近期 n 日结算序列。"""
     pairs: list[tuple[str, float]] = []
     for _, row in df.iterrows():
-        d = normalize_date(row.get(date_col))
-        val = to_float(row.get(value_col))
-        if d and val is not None:
+        if (
+            (d := normalize_date(row.get(date_col)))
+            and (val := to_float(row.get(value_col))) is not None
+        ):
             pairs.append((d, val * scale))
     return tail_closes(pairs, n, market=market)
 

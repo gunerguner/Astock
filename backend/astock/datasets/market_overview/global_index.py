@@ -14,10 +14,8 @@ _GLOBAL_INDEX_EM_ONLY = {"美元指数"}
 
 
 def fetch_global_index(symbol: str, n: int) -> dict[str, float]:
-    sina_symbol = GLOBAL_INDEX_SINA_FALLBACK.get(symbol)
-    if sina_symbol:
-        df = fetch_us_index_sina(sina_symbol)
-        if df is None:
+    if sina_symbol := GLOBAL_INDEX_SINA_FALLBACK.get(symbol):
+        if (df := fetch_us_index_sina(sina_symbol)) is None:
             return {}
         return df_to_tail_closes(df, n, date_col="date", value_col="close", market="us")
 

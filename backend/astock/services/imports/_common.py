@@ -35,8 +35,7 @@ def filter_required_records(
     valid: list[dict[str, Any]] = []
     errors: list[str] = []
     for record in records:
-        missing = [field for field in required_fields if is_missing_value(record.get(field))]
-        if missing:
+        if missing := [field for field in required_fields if is_missing_value(record.get(field))]:
             identity = record.get("date") or record.get("code") or "unknown"
             errors.append(f"{label}: 缺失字段 {','.join(missing)} ({identity})")
             continue
@@ -51,8 +50,7 @@ def prepare_records_for_upsert(
     fr: FetchResult,
 ) -> list[dict[str, Any]]:
     """按表名校验必填字段，不合格记录记入抓取错误并剔除。"""
-    required_fields = _REQUIRED_FIELDS.get(table_name)
-    if not required_fields:
+    if not (required_fields := _REQUIRED_FIELDS.get(table_name)):
         return records
     valid_records, filter_errors = filter_required_records(
         records,

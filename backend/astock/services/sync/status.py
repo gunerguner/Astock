@@ -23,12 +23,10 @@ def _get_point_sync_status(db: Session) -> dict[str, Any]:
     """聚合各指数点位同步状态，供页面展示。"""
     metas = []
     for index_code in POINT_INDEX_CONFIG:
-        meta = get_sync_meta(db, point_sync_meta_key(index_code))
-        if meta:
+        if meta := get_sync_meta(db, point_sync_meta_key(index_code)):
             metas.append(meta)
 
-    legacy_meta = get_sync_meta(db, "point")
-    if legacy_meta and not metas:
+    if (legacy_meta := get_sync_meta(db, "point")) and not metas:
         metas.append(legacy_meta)
 
     if not metas:

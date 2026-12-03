@@ -53,8 +53,7 @@ def _shard_existing_log(path: Path, *, today: str) -> None:
     buckets: dict[str, list[str]] = {}
     current_date = today
     for line in text.splitlines(keepends=True):
-        parsed = _parse_line_date(line)
-        if parsed is not None:
+        if (parsed := _parse_line_date(line)) is not None:
             current_date = parsed
         buckets.setdefault(current_date, []).append(line)
 

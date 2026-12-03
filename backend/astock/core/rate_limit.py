@@ -11,8 +11,7 @@ from astock.core.errors import AppError, ErrorCode
 
 def client_ip(request: Request) -> str:
     """限流键：优先取反向代理转发的首个 IP。"""
-    forwarded = request.headers.get("x-forwarded-for", "")
-    if forwarded.strip():
+    if (forwarded := request.headers.get("x-forwarded-for", "")).strip():
         return forwarded.split(",")[0].strip()
     if request.client is None:
         return "unknown"

@@ -25,17 +25,12 @@ def retry_call[T](label: str, fn: Callable[[], T]) -> T:
     raise last
 
 
-def safe_retry_df(
-    label: str,
-    fn: Callable[[], Any],
-    *,
-    logger_: logging.Logger,
-) -> Any | None:
+def safe_retry_df(label: str, fn: Callable[[], Any]) -> Any | None:
     """带重试地执行 DataFrame 抓取，失败或空表时返回 None。"""
     try:
         df = retry_call(label, fn)
     except Exception as e:
-        logger_.warning("%s 失败: %s", label, e)
+        logger.warning("%s 失败: %s", label, e)
         return None
     if df is None or getattr(df, "empty", True):
         return None

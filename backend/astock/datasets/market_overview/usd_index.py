@@ -106,16 +106,14 @@ def _fetch_usd_index_spot(
 
 def _fetch_usd_index_history_sina(n: int) -> dict[str, float]:
     pairs = sina.fetch_diniw_day_k()
-    closes = tail_closes(pairs, n, market="us")
-    if closes:
+    if closes := tail_closes(pairs, n, market="us"):
         logger.info("美元指数历史来自新浪 DINIW: %s 点", len(closes))
     return closes
 
 
 def _fetch_usd_index_history_akshare(n: int) -> dict[str, float]:
     df = fetch_usd_index_hist_em()
-    closes = df_to_tail_closes(df, n, date_col="日期", value_col="收盘", market="us")
-    if closes:
+    if closes := df_to_tail_closes(df, n, date_col="日期", value_col="收盘", market="us"):
         logger.info("美元指数历史来自 akshare: %s 点", len(closes))
     return closes
 
@@ -132,8 +130,7 @@ def _fetch_usd_index_history(n: int) -> tuple[dict[str, float], list[str]]:
         (_fetch_usd_index_history_akshare, "akshare"),
     ):
         try:
-            closes = fetcher(n)
-            if closes:
+            if closes := fetcher(n):
                 return closes, errors
             errors.append(f"{label}: 数据为空")
             logger.warning("美元指数历史(%s)数据为空", label)
@@ -143,8 +140,7 @@ def _fetch_usd_index_history(n: int) -> tuple[dict[str, float], list[str]]:
 
     for host in EM_HIST_HOSTS:
         try:
-            closes = _fetch_usd_index_history_em(host, n)
-            if closes:
+            if closes := _fetch_usd_index_history_em(host, n):
                 logger.info("美元指数历史来自东财 %s: %s 点", host, len(closes))
                 return closes, errors
             errors.append(f"{host}: 数据为空")

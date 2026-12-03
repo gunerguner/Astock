@@ -35,8 +35,7 @@ def turnover_ranking(
     db: Session, *, top: int = 20, bull_market: str | None = None
 ) -> TurnoverRankingResponse:
     query = select(Turnover).order_by(col(Turnover.turnover).desc())
-    period = get_bull_market_period(bull_market)
-    if period:
+    if period := get_bull_market_period(bull_market):
         query = query.where(Turnover.date >= period[0], Turnover.date <= period[1])
     rows = db.exec(query.limit(top)).all()
     items = [
@@ -90,8 +89,7 @@ def stock_ranking(
     db: Session, *, top: int = 20, bull_market: str | None = None
 ) -> StockRankingResponse:
     query = select(StockTurnover).order_by(col(StockTurnover.amount).desc())
-    period = get_bull_market_period(bull_market)
-    if period:
+    if period := get_bull_market_period(bull_market):
         query = query.where(
             StockTurnover.date >= period[0], StockTurnover.date <= period[1]
         )

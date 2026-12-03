@@ -8,8 +8,7 @@ from astock.providers.akshare.economics import fetch_bond_zh_us_rate
 
 def fetch_us_bond_rates() -> dict[str, dict[str, float]]:
     """一次调用返回配置中的中美国债 recent_closes。"""
-    df = fetch_bond_zh_us_rate()
-    if df is None:
+    if (df := fetch_bond_zh_us_rate()) is None:
         return {}
 
     result: dict[str, dict[str, float]] = {}

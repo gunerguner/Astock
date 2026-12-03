@@ -168,8 +168,7 @@ def run_multi_daily_import(
             last_dates.append(result.last_date)
         if result.last_synced_at:
             last_synced_ats.append(result.last_synced_at)
-        err = result.source_errors.get(spec.source_key)
-        if err:
+        if err := result.source_errors.get(spec.source_key):
             source_errors[spec.source_key] = err
             all_errors.append(f"{error_label}: {err}")
 

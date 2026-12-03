@@ -53,12 +53,10 @@ def records_from_month_df(
     """
     out: list[dict[str, Any]] = []
     for _, raw in df.iterrows():
-        period = parse_month(raw.get(month_col))
-        if not period:
+        if not (period := parse_month(raw.get(month_col))):
             continue
         for col, metric in value_specs:
-            value = to_float(raw.get(col))
-            if value is None:
+            if (value := to_float(raw.get(col))) is None:
                 continue
             out.append(macro_record(region=region, period=period, metric=metric, value=value))
     out.sort(key=lambda r: (r["period"], r["metric"]))

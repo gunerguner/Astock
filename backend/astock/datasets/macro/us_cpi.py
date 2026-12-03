@@ -58,8 +58,7 @@ def _bls_yoy_from_index(points: dict[str, float]) -> list[dict[str, Any]]:
     for period, value in sorted(points.items()):
         year, month = int(period[:4]), int(period[5:7])
         prev_key = f"{year - 1:04d}-{month:02d}"
-        prev = points.get(prev_key)
-        if prev is None or prev == 0:
+        if (prev := points.get(prev_key)) is None or prev == 0:
             continue
         yoy = (value / prev - 1.0) * 100.0
         rows.append({"period": period, "cpi_yoy": yoy})

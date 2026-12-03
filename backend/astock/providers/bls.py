@@ -57,8 +57,7 @@ def fetch_cpi_index_points(
                 yr = int(item.get("year"))
             except (TypeError, ValueError):
                 continue
-            value = to_float(item.get("value"))
-            if value is None:
+            if (value := to_float(item.get("value"))) is None:
                 continue
             points[f"{yr:04d}-{month:02d}"] = value
         year = window_end + 1

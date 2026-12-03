@@ -105,19 +105,16 @@ def get_price_levels(db: Session, *, force_refresh: bool = False) -> PriceLevels
         ticker = asset["ticker"]
         market = asset_markets[ticker]
         closes = filter_settled_closes(all_closes.get(ticker, {}), market)
-        anchor = anchor_date_for_closes(closes, market)
-        if anchor is None:
+        if (anchor := anchor_date_for_closes(closes, market)) is None:
             _append_missing_price(asset, items=items, cache_errors=cache_errors)
             continue
 
         fields = build_change_fields(closes, anchor)
-        current = fields.current
-        if current is None:
+        if (current := fields.current) is None:
             _append_missing_price(asset, items=items, cache_errors=cache_errors)
             continue
 
-        row = row_map.get(ticker)
-        if row is None:
+        if (row := row_map.get(ticker)) is None:
             cache_errors.append(f"{ticker}: 数据库无 ATH 记录，请先刷新导入")
             continue
 
@@ -131,8 +128,7 @@ def get_price_levels(db: Session, *, force_refresh: bool = False) -> PriceLevels
             price_date=price_date,
         )
 
-        percentage_diff = pct_change(current, all_time_high)
-        if percentage_diff is None:
+        if (percentage_diff := pct_change(current, all_time_high)) is None:
             cache_errors.append(f"{ticker}: ATH 无效，无法计算水位")
             continue
         try:
