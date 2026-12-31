@@ -10,9 +10,24 @@ from astock.providers._shared.parsing import parse_iso_date, parse_period, to_fl
 from astock.providers.akshare import economics as ak_econ
 from astock.providers import bls
 
-# 2025 年政府停摆期间 BLS 未采集 10 月 CPI 调查数据；财政部按 TIPS 应急条款公布
-# 该月 NSA 指数 325.604。补进指数序列后，2025-10 与 2026-10 的同比才有基期可算。
+# 2025 年政府停摆期间 BLS 未采集 2025-10 调查数据；财政部按 TIPS 应急条款公布该月
+# NSA 指数 325.604。BLS 对缺 2025-10 基期的序列不发布 2026-10 同比，故两处断点按
+# 指数静态补算：2025-10 = 325.604 / 2024-10(315.664) - 1，2026-10 = 337.511 / 325.604 - 1。
 _MISSING_CPI_INDEX: dict[str, float] = {"2025-10": 325.604}
+_CPI_GAP_YOY: dict[str, float] = {
+    "2025-10": round((325.604 / 315.664 - 1.0) * 100.0, 4),
+    "2026-10": round((337.511 / 325.604 - 1.0) * 100.0, 4),
+}
+
+
+def _fill_known_gaps(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    by_period = {str(r["period"]): r for r in records}
+    for period, value in _CPI_GAP_YOY.items():
+        if period not in by_period:
+            by_period[period] = macro_record(
+                region="us", period=period, metric="cpi_yoy", value=value
+            )
+    return [by_period[k] for k in sorted(by_period)]
 
 
 def _normalize_cpi_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -35,7 +50,7 @@ def _normalize_cpi_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             )
         )
     out.sort(key=lambda r: r["period"])
-    return out
+    return _fill_known_gaps(out)
 
 
 def fetch_cpi_eastmoney() -> FetchResult:
@@ -84,33 +99,10 @@ def fetch_cpi_bls(*, start_year: int = 2008) -> FetchResult:
     return fr
 
 
-def _month_number(period: str) -> int:
-    return int(period[:4]) * 12 + int(period[5:7]) - 1
-
-
-def _fill_missing_months(primary: FetchResult) -> None:
-    """东财缺月（如 BLS 未发布同期的同比）时，用 BLS 指数同比补齐断点。"""
-    months = sorted(_month_number(str(r["period"])) for r in primary.records)
-    present = set(months)
-    gaps = {
-        f"{m // 12:04d}-{m % 12 + 1:02d}"
-        for m in range(months[0], months[-1] + 1)
-        if m not in present
-    }
-    if not gaps:
-        return
-    filled = [r for r in fetch_cpi_bls().records if str(r["period"]) in gaps]
-    if filled:
-        primary.records = sorted([*primary.records, *filled], key=lambda r: r["period"])
-
-
 def fetch_cpi() -> FetchResult:
-    """CPI：东财主源（缺月用 BLS 指数同比补齐），失败/空/明显滞后时回退 BLS。"""
-    primary = fetch_cpi_eastmoney()
-    if primary.ok and primary.records:
-        _fill_missing_months(primary)
+    """CPI：东财主源，失败/空/明显滞后时回退 BLS。"""
     return with_fallback(
-        primary,
+        fetch_cpi_eastmoney(),
         fetch_cpi_bls,
         max_lag_months=3,
         label="CPI",
