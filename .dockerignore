@@ -19,14 +19,20 @@
 **/.pytest_cache
 **/.mypy_cache
 
-.env
-.env.*
-!.env.example
+**/.env
+**/.env.*
 !**/.env.example
 
-backend/db/*.db
+**/*.md
+.agents
+
+backend/db
 backend/logs
-docker/sqlite-data/*.db
+backend/tests
+backend/scripts
+backend/requirements-dev.txt
+frontend/tests
+docker/sqlite-data
 
 .cursor
 .vscode
